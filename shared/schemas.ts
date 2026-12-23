@@ -192,3 +192,12 @@ export type CollectionCreateInput = z.infer<typeof collectionCreateSchema>;
 
 export const collectionUpdateSchema = collectionCreateSchema.partial();
 export type CollectionUpdateInput = z.infer<typeof collectionUpdateSchema>;
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(1, "Ingresa tu nombre").max(100),
+  email: z.string().trim().email("Ingresa un email valido").max(200),
+  message: z.string().trim().min(1, "Escribi tu mensaje").max(5000),
+  // Campo trampa para bots: los humanos no lo ven, asi que debe llegar vacio
+  website: z.string().max(0).optional(),
+});
+export type ContactInput = z.infer<typeof contactSchema>;

@@ -17,7 +17,7 @@ const variantClasses: Record<Variant, string> = {
   primary: "bg-ink text-bg hover:bg-ink/90 disabled:bg-ink/40",
   secondary: "border border-border-strong text-ink hover:bg-elevated disabled:opacity-40",
   ghost: "text-ink-muted hover:text-ink disabled:opacity-40",
-  danger: "bg-accent text-ink hover:bg-accent-hover disabled:bg-accent/40",
+  danger: "bg-accent text-white hover:bg-accent-hover disabled:bg-accent/40",
 };
 
 const rippleColor: Record<Variant, string> = {

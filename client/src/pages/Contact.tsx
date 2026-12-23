@@ -3,6 +3,7 @@ import { Clock, Instagram, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/context/ToastContext";
+import { api, ApiClientError } from "@/lib/api";
 import { classNames } from "@/lib/utils";
 
 type FormState = { name: string; email: string; message: string };
@@ -14,12 +15,14 @@ export function Contact() {
   const { push } = useToast();
   const [form, setForm] = useState<FormState>({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [website, setWebsite] = useState("");
+  const [sending, setSending] = useState(false);
 
   function handleChange(field: keyof FormState, value: string) {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
     const nextErrors: FormErrors = {};
@@ -70,13 +73,6 @@ export function Contact() {
               </a>
             </div>
           </div>
-          <div className="flex items-start gap-4">
-            <Clock className="h-5 w-5 text-ink-dim" strokeWidth={1.5} />
-            <div>
-              <p className="text-xs uppercase tracking-widest2 text-ink-dim">Horario</p>
-              <p className="mt-1 text-sm text-ink-muted">Lunes a viernes, 10 a 18hs</p>
-            </div>
-          </div>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -112,8 +108,18 @@ export function Contact() {
             />
             {errors.message && <p className="text-xs text-accent-hover">{errors.message}</p>}
           </div>
-          <Button type="submit" size="lg" className="w-full sm:w-auto">
-            Enviar mensaje
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            className="hidden"
+          />
+          <Button type="submit" size="lg" className="w-full sm:w-auto" loading={sending}>
+            {sending ? "Enviando..." : "Enviar mensaje"}
           </Button>
         </form>
       </div>

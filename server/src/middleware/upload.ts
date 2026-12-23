@@ -1,9 +1,8 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import multer from "multer";
+import { UPLOADS_DIR } from "../lib/paths";
 import { ApiError } from "../utils/ApiError";
-
-const UPLOADS_DIR = path.join(__dirname, "../../uploads");
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),

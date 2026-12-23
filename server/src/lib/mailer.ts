@@ -85,3 +85,36 @@ export async function sendPasswordResetEmail(params: { to: string; name: string;
 
   await getTransporter().sendMail({ from, to, subject, text, html });
 }
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export async function sendContactEmail(params: { name: string; email: string; message: string }) {
+  const { name, email, message } = params;
+  const from = process.env.SMTP_FROM || "MLM <no-reply@mlm.com>";
+  const to = process.env.CONTACT_TO || "mlmclothess@gmail.com";
+
+  const subject = `Consulta web de ${name}`;
+  const text = `Nuevo mensaje desde el formulario de contacto.\n\nNombre: ${name}\nEmail: ${email}\n\n${message}\n\nResponde este email para contestarle directamente.`;
+  const html = `
+    <div style="font-family: Arial, sans-serif; color: #0a0a0a; max-width: 560px;">
+      <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #666;">Nuevo mensaje desde la web</p>
+      <p><strong>Nombre:</strong> ${escapeHtml(name)}<br /><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <div style="margin: 24px 0; padding: 16px; border: 1px solid #ddd; white-space: pre-wrap;">${escapeHtml(message)}</div>
+      <p style="font-size: 12px; color: #666;">Responde este email para contestarle directamente.</p>
+    </div>
+  `;
+
+  if (!isMailConfigured()) {
+    console.log(`[mailer] SMTP no configurado. Simulando consulta de ${name} <${email}>: ${message}`);
+    return;
+  }
+
+  await getTransporter().sendMail({ from, to, replyTo: { name, address: email }, subject, text, html });
+}

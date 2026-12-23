@@ -5,23 +5,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: "var(--color-bg)",
-        surface: "var(--color-surface)",
-        elevated: "var(--color-elevated)",
+        bg: "rgb(var(--color-bg) / <alpha-value>)",
+        surface: "rgb(var(--color-surface) / <alpha-value>)",
+        elevated: "rgb(var(--color-elevated) / <alpha-value>)",
         border: {
           DEFAULT: "var(--color-border)",
           strong: "var(--color-border-strong)",
         },
         ink: {
-          DEFAULT: "var(--color-text)",
-          muted: "var(--color-text-muted)",
-          dim: "var(--color-text-dim)",
+          DEFAULT: "rgb(var(--color-text) / <alpha-value>)",
+          muted: "rgb(var(--color-text-muted) / <alpha-value>)",
+          dim: "rgb(var(--color-text-dim) / <alpha-value>)",
         },
         accent: {
-          DEFAULT: "var(--color-accent)",
-          hover: "var(--color-accent-hover)",
+          DEFAULT: "rgb(var(--color-accent) / <alpha-value>)",
+          hover: "rgb(var(--color-accent-hover) / <alpha-value>)",
         },
-        success: "var(--color-success)",
+        success: "rgb(var(--color-success) / <alpha-value>)",
       },
       fontFamily: {
         display: ["var(--font-display)", "cursive"],
