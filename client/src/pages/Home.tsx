@@ -23,12 +23,14 @@ export function Home() {
       <RackSelector onOpen={setGallery} />
       <BigPhotos />
 
-      <section id="destacados" className="mx-auto max-w-7xl px-6 py-24">
-        <div className="mb-12">
-          <h2 className="font-heading text-4xl tracking-wide text-ink">Destacados</h2>
-        </div>
-        {isLoading ? <Spinner /> : <ProductGrid products={data?.items ?? []} />}
-      </section>
+      {(isLoading || (data?.items.length ?? 0) > 0) && (
+        <section id="destacados" className="mx-auto max-w-7xl px-6 py-24">
+          <div className="mb-12">
+            <h2 className="font-heading text-4xl tracking-wide text-ink">Destacados</h2>
+          </div>
+          {isLoading ? <Spinner /> : <ProductGrid products={data?.items ?? []} />}
+        </section>
+      )}
 
       <section className="border-y border-border bg-surface px-6 py-24">
         <div className="mx-auto max-w-4xl text-center">

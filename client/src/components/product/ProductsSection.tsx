@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, Shirt } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useCategories, useCollections, useProducts } from "@/hooks/useProducts";
 import { Spinner } from "@/components/ui/Spinner";
 import { classNames } from "@/lib/utils";
@@ -47,8 +48,12 @@ export function ProductsSection() {
     <section id="productos" className="mx-auto max-w-7xl px-6 py-24">
       <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-heading text-4xl tracking-wide text-ink">Archivo</h2>
-          <p className="mt-2 text-sm text-ink-muted">{data?.total ?? 0} productos</p>
+          <h2 className="font-heading text-4xl tracking-wide text-ink">
+            {categoriesData?.items.find((c) => c.slug === category)?.name ?? "Todo"}
+          </h2>
+          <p className="mt-2 text-sm text-ink-muted">
+            {data?.total ?? 0} {data?.total === 1 ? "producto" : "productos"}
+          </p>
         </div>
 
         <div className="relative sm:w-64">
@@ -117,7 +122,15 @@ export function ProductsSection() {
         <Spinner />
       ) : (
         <div className={classNames(isFetching && "opacity-60 transition-opacity")}>
-          <ProductGrid products={data?.items ?? []} />
+          {data && data.total === 0 && !category && !collection && !search ? (
+            <EmptyState
+              icon={Shirt}
+              title="Próximamente"
+              description="Estamos cargando los productos. Volvé en unos días."
+            />
+          ) : (
+            <ProductGrid products={data?.items ?? []} />
+          )}
 
           {data && data.totalPages > 1 && (
             <div className="mt-16 flex items-center justify-center gap-2">

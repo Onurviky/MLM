@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { BankTransferDetails, RECEIPT_WHATSAPP, SendReceiptButton } from "@/components/BankTransferDetails";
 import { CheckCircle2, Clock, MessageCircle, XCircle } from "lucide-react";
 import { useSyncPayment } from "@/hooks/useOrders";
 import { useSettings } from "@/hooks/useSettings";
@@ -100,12 +101,15 @@ export function OrderConfirmation() {
       {order.paymentMethod === "TRANSFER" && order.status === "PENDING" && (
         <div className="mt-6 border border-border p-6 text-sm">
           <p className="mb-3 text-xs uppercase tracking-widest2 text-ink-dim">Falta confirmar tu pago</p>
-          <p className="text-ink-muted">
-            Transferi <span className="text-ink">{formatPrice(order.totalCents)}</span> al alias/CBU{" "}
-            <span className="text-ink">{settings?.bankAlias}</span>
-            {settings?.bankAccountHolder ? ` (${settings.bankAccountHolder})` : ""} y enviale el comprobante al
-            vendedor. Tu pedido queda reservado, pero el estado va a decir "Pendiente" hasta que se verifique el pago.
+          <p className="mb-4 text-ink-muted">
+            Transferi <span className="text-ink">{formatPrice(order.totalCents)}</span> a esta cuenta y manda el
+            comprobante por WhatsApp al <span className="text-ink">{RECEIPT_WHATSAPP.display}</span>. Tu pedido queda
+            reservado, pero el estado va a decir "Pendiente" hasta que se verifique el pago.
           </p>
+          <BankTransferDetails />
+          <div className="mt-5">
+            <SendReceiptButton orderId={order.id} totalLabel={formatPrice(order.totalCents)} />
+          </div>
         </div>
       )}
 

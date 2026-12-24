@@ -23,6 +23,7 @@ import { AdminOrders } from "@/pages/admin/AdminOrders";
 import { AdminCoupons } from "@/pages/admin/AdminCoupons";
 import { AdminShipping } from "@/pages/admin/AdminShipping";
 import { AdminSettings } from "@/pages/admin/AdminSettings";
+import { AdminUsers } from "@/pages/admin/AdminUsers";
 
 export function App() {
   return (
@@ -35,6 +36,7 @@ export function App() {
       <Route path="/admin/coupons" element={<AdminRoute><AdminCoupons /></AdminRoute>} />
       <Route path="/admin/shipping" element={<AdminRoute><AdminShipping /></AdminRoute>} />
       <Route path="/admin/settings" element={<AdminRoute><AdminSettings /></AdminRoute>} />
+      <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
 
       <Route
         path="*"

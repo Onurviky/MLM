@@ -166,3 +166,28 @@ html {
 .animate-float-shadow {
   animation: float-shadow 5s ease-in-out infinite both;
 }
+
+/* Perchero 3D: balanceo de cada prenda y giro completo al elegirla */
+@keyframes rack-sway {
+  0%, 100% { transform: rotateY(-16deg) rotateZ(0.6deg); }
+  50% { transform: rotateY(16deg) rotateZ(-0.6deg); }
+}
+.animate-rack-sway {
+  animation: rack-sway 6s ease-in-out infinite both;
+}
+@keyframes rack-spin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+.animate-rack-spin {
+  animation: rack-spin 5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rack-sway,
+  .animate-rack-spin,
+  .animate-float,
+  .animate-float-shadow,
+  .animate-marquee {
+    animation: none;
+  }
+}

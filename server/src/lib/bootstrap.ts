@@ -4,8 +4,6 @@ import { prisma } from "../db";
 const DEFAULT_CATEGORIES = [
   { name: "Hoodies", slug: "hoodies" },
   { name: "Remeras", slug: "remeras" },
-  { name: "Pantalones", slug: "pantalones" },
-  { name: "Accesorios", slug: "accesorios" },
 ];
 
 /**

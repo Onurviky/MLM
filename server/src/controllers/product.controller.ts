@@ -239,6 +239,13 @@ export async function adminDeleteProduct(req: Request, res: Response) {
   if (!existing) {
     throw new ApiError(404, "Producto no encontrado");
   }
+  // Si ya se vendio, no se puede borrar sin romper los pedidos: se oculta de la tienda.
+  const sold = await prisma.orderItem.count({ where: { variant: { productId: id } } });
+  if (sold > 0) {
+    await prisma.product.update({ where: { id }, data: { active: false, featured: false } });
+    res.json({ archived: true, message: "El producto tiene pedidos, asi que se oculto de la tienda en lugar de borrarse" });
+    return;
+  }
   await prisma.product.delete({ where: { id } });
   res.status(204).send();
 }

@@ -57,6 +57,8 @@ export function useCreateProduct() {
     mutationFn: (input: ProductFormInput) => api.post<{ item: Product }>("/admin/products", input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
       push("Producto creado", "success");
     },
     onError: (error: unknown) => {
@@ -74,6 +76,8 @@ export function useUpdateProduct() {
       api.patch<{ item: Product }>(`/admin/products/${id}`, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
       push("Producto actualizado", "success");
     },
     onError: (error: unknown) => {
@@ -87,10 +91,12 @@ export function useDeleteProduct() {
   const { push } = useToast();
 
   return useMutation({
-    mutationFn: (id: string) => api.delete(`/admin/products/${id}`),
-    onSuccess: () => {
+    mutationFn: (id: string) => api.delete<{ archived?: boolean; message?: string } | undefined>(`/admin/products/${id}`),
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
-      push("Producto eliminado", "success");
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
+      push(data?.archived ? (data.message ?? "Producto ocultado") : "Producto eliminado", "success");
     },
   });
 }
@@ -275,5 +281,29 @@ export function useUpdateSettings() {
     onError: (error: unknown) => {
       push(error instanceof ApiClientError ? error.message : "No se pudo guardar la configuracion", "error");
     },
+  });
+}
+
+export type AdminUser = {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  createdAt: string;
+  ordersCount: number;
+};
+
+export function useAdminUsers(q: string) {
+  return useQuery({
+    queryKey: ["admin", "users", q],
+    queryFn: () => api.get<{ items: AdminUser[] }>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  });
+}
+
+export function useCreateResetLink() {
+  const { push } = useToast();
+  return useMutation({
+    mutationFn: (id: string) => api.post<{ url: string; expiresAt: string }>(`/admin/users/${id}/reset-link`),
+    onError: (error) => push(error instanceof ApiClientError ? error.message : "No se pudo generar el link", "error"),
   });
 }

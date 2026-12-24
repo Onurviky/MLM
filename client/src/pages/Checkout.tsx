@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ChevronLeft, MessageCircle, Wallet } from "lucide-react";
+import { AlertTriangle, ChevronLeft, MessageCircle } from "lucide-react";
 import { checkoutSchema } from "@shared/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { useCoupon } from "@/context/CouponContext";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Spinner } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { BankTransferDetails, RECEIPT_WHATSAPP } from "@/components/BankTransferDetails";
 import { ApiClientError } from "@/lib/api";
 import { classNames, formatPrice } from "@/lib/utils";
 import type { PaymentMethod } from "@/types";
@@ -59,8 +60,7 @@ export function Checkout() {
 
   const availablePaymentMethods = useMemo(() => {
     const methods: PaymentMethod[] = [];
-    if (settings?.naranjaXConfigured) methods.push("NARANJAX");
-    if (settings?.bankAlias) methods.push("TRANSFER");
+    methods.push("TRANSFER");
     if (settings?.whatsappPhone) methods.push("WHATSAPP");
     return methods;
   }, [settings]);
@@ -116,27 +116,6 @@ export function Checkout() {
     setErrors({});
     if (!paymentMethod) setPaymentMethod(availablePaymentMethods[0] ?? null);
     setStep("payment");
-  }
-
-  async function handleNaranjaXSubmit() {
-    setPaymentError(null);
-    setManualSubmitting(true);
-    try {
-      const { checkoutUrl } = await checkout.mutateAsync({
-        ...form,
-        shippingMethodId: shippingMethodId!,
-        couponCode: coupon?.code,
-        payment: { method: "NARANJAX" },
-      });
-      if (!checkoutUrl) throw new Error("Naranja X no devolvio la pagina de pago");
-      setCoupon(null);
-      window.location.assign(checkoutUrl);
-    } catch (error) {
-      const message = error instanceof ApiClientError ? error.message : "No se pudo iniciar el pago con Naranja X";
-      setPaymentError(message);
-      push(message, "error");
-      setManualSubmitting(false);
-    }
   }
 
   async function handleManualSubmit(method: "TRANSFER" | "WHATSAPP") {
@@ -294,7 +273,7 @@ export function Checkout() {
                           : "border-border-strong text-ink hover:border-ink",
                       )}
                     >
-                      {method === "NARANJAX" ? "Naranja X" : method === "TRANSFER" ? "Transferencia" : "WhatsApp"}
+                      {method === "TRANSFER" ? "Transferencia" : "WhatsApp"}
                     </button>
                   ))}
                 </div>
@@ -302,38 +281,16 @@ export function Checkout() {
 
               {paymentError && <p className="text-sm text-accent-hover">{paymentError}</p>}
 
-              {paymentMethod === "NARANJAX" && (
-                <div className="space-y-5 border border-border p-6">
-                  <p className="text-xs uppercase tracking-widest2 text-ink-dim">Pago con Naranja X</p>
-                  <p className="text-sm text-ink-muted">
-                    Te llevamos a Naranja X para pagar <span className="text-ink">{formatPrice(totalCents)}</span> con tu
-                    cuenta, tarjeta Naranja X o las cuotas disponibles. Al terminar volves a la tienda con tu pedido.
-                  </p>
-                  <Button className="w-full sm:w-auto" loading={manualSubmitting} onClick={handleNaranjaXSubmit}>
-                    <Wallet className="h-4 w-4" />
-                    Pagar con Naranja X
-                  </Button>
-                </div>
-              )}
-
               {paymentMethod === "TRANSFER" && (
                 <div className="space-y-5 border border-border p-6">
                   <p className="text-xs uppercase tracking-widest2 text-ink-dim">Transferencia bancaria</p>
-                  <div className="space-y-1 text-sm">
-                    <p className="text-ink-muted">
-                      Alias / CBU: <span className="text-ink">{settings?.bankAlias}</span>
-                    </p>
-                    {settings?.bankAccountHolder && (
-                      <p className="text-ink-muted">
-                        Titular: <span className="text-ink">{settings.bankAccountHolder}</span>
-                      </p>
-                    )}
-                    <p className="text-ink-muted">
-                      Monto a transferir: <span className="text-ink">{formatPrice(totalCents)}</span>
-                    </p>
-                  </div>
+                  <BankTransferDetails />
+                  <p className="text-sm text-ink-muted">
+                    Monto a transferir: <span className="font-medium text-ink">{formatPrice(totalCents)}</span>
+                  </p>
                   <p className="text-xs text-ink-dim">
-                    Confirma el pedido y despues enviale el comprobante al vendedor. Tu pedido queda reservado como
+                    Confirma el pedido y despues manda el comprobante por WhatsApp al{" "}
+                    <span className="text-ink">{RECEIPT_WHATSAPP.display}</span>. Tu pedido queda reservado como
                     pendiente hasta que se verifique el pago.
                   </p>
                   <Button

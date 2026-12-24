@@ -14,8 +14,12 @@ function MissingPhoto({ label }: { label: string }) {
 
 function FloatingCard({ garment, delay, onOpen }: { garment: Garment; delay: number; onOpen: () => void }) {
   const [flipped, setFlipped] = useState(false);
-  const front = garment.front ?? garment.back;
-  const back = garment.front && garment.back ? garment.back : undefined;
+  const both = Boolean(garment.front && garment.back);
+  const backFirst = both && garment.hero === "back";
+  const front = backFirst ? garment.back : (garment.front ?? garment.back);
+  const back = both ? (backFirst ? garment.front : garment.back) : undefined;
+  const firstLabel = backFirst ? "espalda" : "frente";
+  const secondLabel = backFirst ? "Frente" : "Espalda";
   const canFlip = Boolean(back);
 
   return (
@@ -35,14 +39,14 @@ function FloatingCard({ garment, delay, onOpen }: { garment: Garment; delay: num
           >
             <div className="absolute inset-0 flex items-center justify-center [backface-visibility:hidden]">
               {front ? (
-                <img src={front} alt={`${garment.name}, frente`} className="max-h-full max-w-full object-contain drop-shadow-[0_24px_28px_rgba(0,0,0,0.22)]" />
+                <img src={front} alt={`${garment.name}, ${firstLabel}`} className="max-h-full max-w-full object-contain drop-shadow-[0_24px_28px_rgba(0,0,0,0.22)]" />
               ) : (
                 <MissingPhoto label="Foto sin fondo" />
               )}
             </div>
             {back && (
               <div className="absolute inset-0 flex items-center justify-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                <img src={back} alt={`${garment.name}, espalda`} className="max-h-full max-w-full object-contain drop-shadow-[0_24px_28px_rgba(0,0,0,0.22)]" />
+                <img src={back} alt={`${garment.name}, ${secondLabel.toLowerCase()}`} className="max-h-full max-w-full object-contain drop-shadow-[0_24px_28px_rgba(0,0,0,0.22)]" />
               </div>
             )}
           </div>
@@ -58,7 +62,7 @@ function FloatingCard({ garment, delay, onOpen }: { garment: Garment; delay: num
           {canFlip && (
             <button type="button" onClick={() => setFlipped((f) => !f)} className="inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-ink">
               <RotateCw className="h-3.5 w-3.5" />
-              {flipped ? "Frente" : "Espalda"}
+              {flipped ? (backFirst ? "Espalda" : "Frente") : secondLabel}
             </button>
           )}
           <button type="button" onClick={onOpen} className="inline-flex items-center gap-1.5 text-ink transition-colors hover:text-accent">

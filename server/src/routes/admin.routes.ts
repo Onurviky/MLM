@@ -5,6 +5,7 @@ import * as productController from "../controllers/product.controller";
 import * as settingsController from "../controllers/settings.controller";
 import * as shippingMethodController from "../controllers/shippingMethod.controller";
 import * as uploadController from "../controllers/upload.controller";
+import * as userController from "../controllers/user.controller";
 import { requireAdmin, requireAuth } from "../middleware/auth";
 import { upload } from "../middleware/upload";
 import { asyncHandler } from "../utils/asyncHandler";
@@ -42,3 +43,6 @@ adminRouter.get("/shipping-methods", asyncHandler(shippingMethodController.admin
 adminRouter.post("/shipping-methods", asyncHandler(shippingMethodController.adminCreateShippingMethod));
 adminRouter.patch("/shipping-methods/:id", asyncHandler(shippingMethodController.adminUpdateShippingMethod));
 adminRouter.delete("/shipping-methods/:id", asyncHandler(shippingMethodController.adminDeleteShippingMethod));
+
+adminRouter.get("/users", asyncHandler(userController.adminListUsers));
+adminRouter.post("/users/:id/reset-link", asyncHandler(userController.adminCreateResetLink));
