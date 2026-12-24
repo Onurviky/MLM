@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { Clock, Instagram, Mail } from "lucide-react";
+import { Clock, Instagram, Mail, MessageCircle } from "lucide-react";
+import { RECEIPT_WHATSAPP } from "@/components/BankTransferDetails";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/context/ToastContext";
@@ -56,6 +57,20 @@ export function Contact() {
               <p className="text-xs uppercase tracking-widest2 text-ink-dim">Email</p>
               <a href="mailto:mlmclothess@gmail.com" className="mt-1 block text-sm text-ink-muted hover:text-ink">
                 mlmclothess@gmail.com
+              </a>
+            </div>
+          </div>
+          <div className="flex items-start gap-4">
+            <MessageCircle className="h-5 w-5 text-ink-dim" strokeWidth={1.5} />
+            <div>
+              <p className="text-xs uppercase tracking-widest2 text-ink-dim">WhatsApp</p>
+              <a
+                href={`https://wa.me/${RECEIPT_WHATSAPP.number}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 block text-sm text-ink-muted hover:text-ink"
+              >
+                {RECEIPT_WHATSAPP.display}
               </a>
             </div>
           </div>

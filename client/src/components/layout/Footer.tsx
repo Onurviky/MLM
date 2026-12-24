@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Instagram } from "lucide-react";
+import { Instagram, MessageCircle } from "lucide-react";
+import { RECEIPT_WHATSAPP } from "@/components/BankTransferDetails";
 
 export function Footer() {
   return (
@@ -17,6 +18,15 @@ export function Footer() {
             <div className="flex flex-col gap-2 text-sm text-ink-muted">
               <a href="mailto:mlmclothess@gmail.com" className="hover:text-ink">
                 mlmclothess@gmail.com
+              </a>
+              <a
+                href={`https://wa.me/${RECEIPT_WHATSAPP.number}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-ink"
+              >
+                <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
+                {RECEIPT_WHATSAPP.display}
               </a>
               <a
                 href="https://www.instagram.com/mlmclothess/"
