@@ -65,13 +65,14 @@ export const BANNER_PHOTOS = ["dsc05966.jpg", "dsc05970.jpg", "dsc05978.jpg", "d
 
 /** Sector 2: collage de 4 fotos de modelos con los buzos. Dejá null donde todavía no hay foto. */
 export const MODEL_PHOTOS: Array<{ src: string | null; caption: string }> = [
-  { src: lb("dsc05891.jpg"), caption: "Hoodie MLM" },
+  { src: lb("dsc05787.jpg"), caption: "Remera 03" },
   { src: lb("dsc05674.jpg"), caption: "Hoodie MLM" },
-  { src: lb("dsc05568.jpg"), caption: "Hoodie MLM" },
+  { src: lb("dsc05538.jpg"), caption: "remeras MLM" },
   { src: lb("dsc05933.jpg"), caption: "Hoodie MLM" },
 ];
 
-export const BIG_PHOTOS = ["dsc05997.jpg", "dsc06014.jpg", "dsc06020.jpg"].map(lb);
+/** Sector 4: una sola foto partida en 3 columnas. */
+export const BIG_PHOTO = lb("dsc05625-split.jpg");
 
 /** Perchero 3D: el orden de las prendas colgadas, de izquierda a derecha. */
 export const RACK_ORDER = ["hoodie", "tee-smiley", "tee-03"];

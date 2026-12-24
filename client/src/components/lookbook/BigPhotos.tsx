@@ -1,12 +1,21 @@
-import { BIG_PHOTOS } from "./data";
+import { BIG_PHOTO } from "./data";
 
-/** Sector 4: 3 fotos grandes y fijas, una al lado de la otra. */
+const PARTS = ["0%", "50%", "100%"];
+
+/** Sector 4: una sola foto grande, partida en 3 columnas una al lado de la otra. */
 export function BigPhotos() {
   return (
-    <section className="grid grid-cols-1 gap-1 md:grid-cols-3">
-      {BIG_PHOTOS.map((src, i) => (
-        <div key={src} className="h-[85vh] overflow-hidden md:h-[90vh]">
-          <img src={src} alt={`MLM, foto ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
+    <section aria-label="MLM" className="grid grid-cols-3 gap-1">
+      {PARTS.map((pos, i) => (
+        <div key={pos} className="aspect-[455/1360] overflow-hidden bg-surface">
+          <img
+            src={BIG_PHOTO}
+            alt={i === 0 ? "Tres modelos con ropa MLM" : ""}
+            aria-hidden={i === 0 ? undefined : true}
+            loading="lazy"
+            className="h-full w-full object-cover"
+            style={{ objectPosition: `${pos} 50%` }}
+          />
         </div>
       ))}
     </section>
