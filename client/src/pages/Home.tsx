@@ -18,9 +18,9 @@ export function Home() {
   return (
     <div>
       <LookbookBanner />
-      <FloatingGarments onOpen={setGallery} />
-      <ModelFit />
       <RackSelector onOpen={setGallery} />
+      <ModelFit />
+      <FloatingGarments onOpen={setGallery} />
       <BigPhotos />
 
       {(isLoading || (data?.items.length ?? 0) > 0) && (

@@ -100,7 +100,12 @@ export function RackSelector({ onOpen }: { onOpen: (g: Garment) => void }) {
   }
 
   return (
-    <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-24 lg:grid-cols-[1.4fr_1fr]">
+    <section className="mx-auto max-w-7xl px-6 py-24">
+      <div className="mb-12 text-center">
+        <p className="text-xs uppercase tracking-widest3 text-ink-dim">Colección</p>
+        <h2 className="mt-3 font-heading text-5xl tracking-wide text-ink">DROP 1</h2>
+      </div>
+      <div className="grid items-center gap-12 lg:grid-cols-[1.4fr_1fr]">
       <div
         className="[perspective:1600px]"
         onMouseMove={onMove}
@@ -177,10 +182,9 @@ export function RackSelector({ onOpen }: { onOpen: (g: Garment) => void }) {
       </div>
 
       <div>
-        <p className="text-xs uppercase tracking-widest3 text-ink-dim">El perchero</p>
-        <h2 key={garment.id} className="mt-3 animate-fade-up font-heading text-6xl leading-none tracking-wide text-ink">
+        <h3 key={garment.id} className="animate-fade-up font-heading text-6xl leading-none tracking-wide text-ink">
           {garment.name}
-        </h2>
+        </h3>
         <p className="mt-6 max-w-sm text-sm text-ink-muted">{garment.tagline}</p>
         <p className="mt-2 text-xs text-ink-dim">Pasá el mouse por una prenda para verla girar.</p>
 
@@ -214,6 +218,7 @@ export function RackSelector({ onOpen }: { onOpen: (g: Garment) => void }) {
             Fotos
           </Button>
         </div>
+      </div>
       </div>
     </section>
   );
