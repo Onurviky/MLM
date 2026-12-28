@@ -12,6 +12,15 @@ import { useAdminCollections, useAdminProducts, useCreateProduct, useUpdateProdu
 
 type VariantRow = { size: string; color: string; stock: string; sku: string };
 
+/** SKU automatico para los talles que se dejan sin SKU: slug-color-talle, en mayusculas. */
+function autoSku(slug: string, color: string, size: string) {
+  return [slug, color, size]
+    .map((part) => part.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-"))
+    .filter(Boolean)
+    .join("-")
+    .toUpperCase();
+}
+
 const EMPTY_VARIANT: VariantRow = { size: "", color: "", stock: "0", sku: "" };
 
 export function AdminProductForm() {
@@ -105,7 +114,12 @@ export function AdminProductForm() {
       featured,
       active,
       images,
-      variants: variants.map((v) => ({ size: v.size, color: v.color, stock: Number(v.stock), sku: v.sku })),
+      variants: variants.map((v) => ({
+        size: v.size,
+        color: v.color,
+        stock: Number(v.stock),
+        sku: v.sku.trim() || autoSku(slug, v.color, v.size),
+      })),
     };
 
     const result = productCreateSchema.safeParse(payload);
@@ -278,7 +292,7 @@ export function AdminProductForm() {
               <input
                 value={variant.sku}
                 onChange={(e) => updateVariant(index, "sku", e.target.value)}
-                placeholder="SKU"
+                placeholder="SKU (opcional)"
                 className="h-10 border border-border bg-surface px-3 text-sm text-ink focus:border-border-strong focus:outline-none"
               />
               <button

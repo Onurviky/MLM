@@ -25,6 +25,13 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return res.status(400).json({ message });
   }
 
+  if (typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002") {
+    const target = (err as { meta?: { target?: string[] | string } }).meta?.target;
+    const field = Array.isArray(target) ? target.join(", ") : target ?? "un campo";
+    console.error(err);
+    return res.status(409).json({ message: `Ya existe otro registro con el mismo valor en: ${field}` });
+  }
+
   console.error(err);
   return res.status(500).json({ message: "Error interno del servidor" });
 }

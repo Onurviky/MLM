@@ -25,7 +25,7 @@ export const GARMENTS: Garment[] = [
   {
     id: "hoodie",
     category: "hoodies",
-    name: "Hoodie MLM",
+    name: "Classic Hoodie",
     tagline: "Emblema bordado al pecho, frase en la manga.",
     front: lb("p-hoodie-front.webp"),
     back: lb("p-hoodie-back.webp"),
@@ -42,7 +42,7 @@ export const GARMENTS: Garment[] = [
   {
     id: "tee-smiley",
     category: "remeras",
-    name: "Remera Smiley",
+    name: "Rustic-Style T-Shirt",
     tagline: "Oversize, estampa grande en la espalda.",
     front: lb("p-tee-front.webp"),
     back: lb("p-smiley-back.webp"),
@@ -52,7 +52,7 @@ export const GARMENTS: Garment[] = [
   {
     id: "tee-03",
     category: "remeras",
-    name: "Remera 03",
+    name: "Classic T-Shirt",
     tagline: "Oversize, estampa en la espalda.",
     front: lb("p-tee-front.webp"),
     back: lb("p-tee03-back.webp"),
@@ -65,10 +65,10 @@ export const BANNER_PHOTOS = ["dsc05966.jpg", "dsc05970.jpg", "dsc05978.jpg", "d
 
 /** Sector 2: collage de 4 fotos de modelos con los buzos. Dejá null donde todavía no hay foto. */
 export const MODEL_PHOTOS: Array<{ src: string | null; caption: string }> = [
-  { src: lb("dsc05787.jpg"), caption: "Remera 03" },
-  { src: lb("dsc05674.jpg"), caption: "Hoodie MLM" },
+  { src: lb("dsc05787.jpg"), caption: "Rustic-Style T-Shirt" },
+  { src: lb("dsc05674.jpg"), caption: "Classic Hoodie" },
   { src: lb("dsc05538.jpg"), caption: "remeras MLM" },
-  { src: lb("dsc05933.jpg"), caption: "Hoodie MLM" },
+  { src: lb("dsc05933.jpg"), caption: "Classic Hoodie" },
 ];
 
 /** Sector 4: una sola foto partida en 3 columnas. */

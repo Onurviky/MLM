@@ -161,6 +161,20 @@ export async function adminDeleteCollection(req: Request, res: Response) {
   res.status(204).send();
 }
 
+/** Revisa que los SKU no se repitan entre si ni los use otro producto, con un mensaje claro para el admin. */
+async function assertSkusAvailable(variants: { sku: string }[], productId?: string) {
+  const seen = new Set<string>();
+  for (const v of variants) {
+    if (seen.has(v.sku)) throw new ApiError(400, `El SKU ${v.sku} esta repetido en este producto. Cada talle necesita un SKU distinto.`);
+    seen.add(v.sku);
+  }
+  const taken = await prisma.productVariant.findFirst({
+    where: { sku: { in: [...seen] }, ...(productId ? { productId: { not: productId } } : {}) },
+    include: { product: { select: { name: true } } },
+  });
+  if (taken) throw new ApiError(409, `El SKU ${taken.sku} ya lo usa el producto "${taken.product.name}". Usa otro SKU.`);
+}
+
 export async function adminCreateProduct(req: Request, res: Response) {
   const input = productCreateSchema.parse(req.body);
 
@@ -168,6 +182,7 @@ export async function adminCreateProduct(req: Request, res: Response) {
   if (existing) {
     throw new ApiError(409, "Ya existe un producto con ese slug");
   }
+  await assertSkusAvailable(input.variants);
 
   const product = await prisma.product.create({
     data: {
@@ -199,7 +214,37 @@ export async function adminUpdateProduct(req: Request, res: Response) {
   }
 
   if (input.variants) {
-    await prisma.productVariant.deleteMany({ where: { productId: id } });
+    await assertSkusAvailable(input.variants, id);
+  }
+  if (input.slug !== undefined && input.slug !== existing.slug) {
+    const slugTaken = await prisma.product.findUnique({ where: { slug: input.slug } });
+    if (slugTaken) throw new ApiError(409, "Ya existe un producto con ese slug");
+  }
+
+  if (input.variants) {
+    // Actualiza los talles por SKU en vez de borrarlos todos: un talle que ya se vendio
+    // esta atado a pedidos y no se puede borrar.
+    const current = await prisma.productVariant.findMany({
+      where: { productId: id },
+      include: { _count: { select: { orderItems: true } } },
+    });
+    const keep = new Set(input.variants.map((v) => v.sku));
+    for (const v of current) {
+      if (keep.has(v.sku)) continue;
+      if (v._count.orderItems > 0) {
+        await prisma.productVariant.update({ where: { id: v.id }, data: { stock: 0 } });
+      } else {
+        await prisma.productVariant.delete({ where: { id: v.id } });
+      }
+    }
+    for (const v of input.variants) {
+      const found = current.find((c) => c.sku === v.sku);
+      if (found) {
+        await prisma.productVariant.update({ where: { id: found.id }, data: { size: v.size, color: v.color, stock: v.stock } });
+      } else {
+        await prisma.productVariant.create({ data: { ...v, productId: id } });
+      }
+    }
   }
 
   const product = await prisma.product.update({
@@ -215,7 +260,6 @@ export async function adminUpdateProduct(req: Request, res: Response) {
       ...(input.featured !== undefined ? { featured: input.featured } : {}),
       ...(input.active !== undefined ? { active: input.active } : {}),
       ...(input.images !== undefined ? { images: JSON.stringify(input.images) } : {}),
-      ...(input.variants ? { variants: { create: input.variants } } : {}),
     },
     include: { category: true, collection: true, variants: true },
   });

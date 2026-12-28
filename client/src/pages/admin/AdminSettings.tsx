@@ -102,11 +102,11 @@ export function AdminSettings() {
         <div className="space-y-5 border-t border-border pt-6">
           <p className="text-xs uppercase tracking-widest2 text-ink-dim">Pago manual (sin Naranja X)</p>
           <Input
-            label="WhatsApp para completar pedidos (opcional)"
+            label="WhatsApp de la tienda: botón flotante de la página (opcional)"
             value={whatsappPhone}
             onChange={(e) => setWhatsappPhone(e.target.value)}
             error={errors.whatsappPhone}
-            placeholder="5491122334455"
+            placeholder="5493413750548 (con código de país, sin + ni espacios)"
           />
           <Input
             label="Alias o CBU para transferencia (opcional)"

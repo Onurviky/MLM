@@ -65,24 +65,29 @@ export function ProductDetail() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
-      <div className="grid gap-12 lg:grid-cols-2">
-        <div>
-          <div className="aspect-[4/5] overflow-hidden bg-surface">
-            <img src={product.images[activeImage]} alt={product.name} className="h-full w-full object-cover" />
-          </div>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-center lg:justify-start">
           {product.images.length > 1 && (
-            <div className="mt-4 flex gap-3">
+            <div className="flex gap-3 overflow-x-auto sm:max-h-[560px] sm:flex-col sm:overflow-y-auto sm:overflow-x-visible">
               {product.images.map((img, i) => (
                 <button
                   key={img}
+                  type="button"
                   onClick={() => setActiveImage(i)}
-                  className={`h-20 w-16 overflow-hidden border ${i === activeImage ? "border-ink" : "border-border"}`}
+                  aria-label={`Ver foto ${i + 1}`}
+                  aria-current={i === activeImage}
+                  className={`h-20 w-16 shrink-0 overflow-hidden border bg-surface transition-colors ${
+                    i === activeImage ? "border-ink" : "border-border hover:border-border-strong"
+                  }`}
                 >
                   <img src={img} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
           )}
+          <div className="aspect-[4/5] w-full max-w-[448px] overflow-hidden bg-surface">
+            <img src={product.images[activeImage]} alt={product.name} className="h-full w-full object-contain" />
+          </div>
         </div>
 
         <div className="lg:pt-6">
