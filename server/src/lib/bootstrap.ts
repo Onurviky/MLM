@@ -6,6 +6,8 @@ const DEFAULT_CATEGORIES = [
   { name: "Remeras", slug: "remeras" },
 ];
 
+const photos = (...ids: string[]) => ids.map((id) => `/product-photos/dsc${id}.jpg`);
+
 /** Productos iniciales: se crean ocultos y con precio 0 hasta que el admin defina el precio final. */
 const INITIAL_PRODUCTS = [
   {
@@ -14,7 +16,8 @@ const INITIAL_PRODUCTS = [
     category: "remeras",
     sku: "RST",
     description: "Remera oversize negra estilo rústico.",
-    images: ["/lookbook/p-rustic-front.webp"],
+    images: photos("05715", "05611", "05748", "05878", "05999"),
+    placeholders: [["/lookbook/p-tee-front.webp"], ["/lookbook/p-rustic-front.webp"]],
   },
   {
     name: "Classic T-Shirt",
@@ -22,7 +25,8 @@ const INITIAL_PRODUCTS = [
     category: "remeras",
     sku: "CTS",
     description: "Remera clásica negra con el logo MLM.",
-    images: ["/lookbook/p-tee-front.webp"],
+    images: photos("05720", "05775", "05787", "05517", "05815"),
+    placeholders: [["/lookbook/p-tee-front.webp"]],
   },
   {
     name: "Classic Hoodie",
@@ -30,7 +34,8 @@ const INITIAL_PRODUCTS = [
     category: "hoodies",
     sku: "CHD",
     description: "Hoodie clásico negro con el logo MLM bordado.",
-    images: ["/lookbook/p-hoodie-front.webp", "/lookbook/p-hoodie-back.webp"],
+    images: photos("05729", "05673", "05550", "05570", "05648", "05945"),
+    placeholders: [["/lookbook/p-hoodie-front.webp", "/lookbook/p-hoodie-back.webp"]],
   },
 ];
 const INITIAL_SIZES = ["S", "M", "L", "XL"];
@@ -40,7 +45,8 @@ const INITIAL_SIZES = ["S", "M", "L", "XL"];
  * - crea las categorias base si no hay ninguna
  * - crea los productos iniciales (ocultos) si la tienda no tiene ningun producto
  * - crea el usuario admin con ADMIN_EMAIL / ADMIN_PASSWORD si todavia no existe ningun admin
- * No toca nada si ya hay datos.
+ * - cambia las fotos provisorias de los productos iniciales por las definitivas
+ * No toca nada mas si ya hay datos: si el admin cambio las fotos de un producto, se respetan.
  */
 export async function bootstrap() {
   if ((await prisma.category.count()) === 0) {
@@ -69,6 +75,14 @@ export async function bootstrap() {
       });
     }
     console.log("Productos iniciales creados (ocultos, precio 0).");
+  }
+
+  for (const item of INITIAL_PRODUCTS) {
+    const { count } = await prisma.product.updateMany({
+      where: { slug: item.slug, images: { in: item.placeholders.map((p) => JSON.stringify(p)) } },
+      data: { images: JSON.stringify(item.images) },
+    });
+    if (count > 0) console.log(`Fotos actualizadas: ${item.name}.`);
   }
 
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();

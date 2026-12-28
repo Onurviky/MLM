@@ -27,8 +27,8 @@ export const GARMENTS: Garment[] = [
     category: "hoodies",
     name: "Classic Hoodie",
     tagline: "Emblema bordado al pecho, frase en la manga.",
-    front: lb("p-hoodie-front.webp"),
-    back: lb("p-hoodie-back.webp"),
+    front: lb("p-hoodie-front-v2.webp"),
+    back: lb("p-hoodie-back-v2.webp"),
     gallery: [
       lb("dsc05729.jpg"),
       lb("dsc05731.jpg"),
@@ -42,22 +42,30 @@ export const GARMENTS: Garment[] = [
   {
     id: "tee-smiley",
     category: "remeras",
-    name: "Rustic-Style T-Shirt",
-    tagline: "Oversize, estampa grande en la espalda.",
-    front: lb("p-rustic-front.webp"),
-    back: lb("p-smiley-back.webp"),
+    name: "Classic T-Shirt",
+    tagline: "Oversize, logo al pecho y estampa grande en la espalda.",
+    front: lb("p-classic-front-v2.webp"),
+    back: lb("p-classic-back-v2.webp"),
     hero: "back",
-    gallery: [lb("dsc05720.jpg"), lb("dsc05783.jpg"), lb("dsc05790.jpg"), lb("dsc05997.jpg"), lb("dsc06000.jpg")],
+    gallery: [lb("dsc05720.jpg"), lb("dsc05783.jpg"), lb("dsc05787.jpg"), lb("dsc05790.jpg")],
   },
   {
     id: "tee-03",
     category: "remeras",
-    name: "Classic T-Shirt",
-    tagline: "Oversize, estampa en la espalda.",
-    front: lb("p-tee-front.webp"),
-    back: lb("p-classic-back.webp"),
+    name: "Rustic-Style T-Shirt",
+    tagline: "Oversize, lisa adelante, estampa en la espalda.",
+    front: lb("p-rustic-front-v2.webp"),
+    back: lb("p-rustic-back-v2.webp"),
     hero: "back",
-    gallery: [lb("dsc05715.jpg"), lb("dsc05744.jpg"), lb("dsc05748.jpg"), lb("dsc05849.jpg"), lb("dsc05853.jpg")],
+    gallery: [
+      lb("dsc05715.jpg"),
+      lb("dsc05744.jpg"),
+      lb("dsc05748.jpg"),
+      lb("dsc05849.jpg"),
+      lb("dsc05853.jpg"),
+      lb("dsc05997.jpg"),
+      lb("dsc06000.jpg"),
+    ],
   },
 ];
 
@@ -65,7 +73,7 @@ export const BANNER_PHOTOS = ["dsc05966.jpg", "dsc05970.jpg", "dsc05978.jpg", "d
 
 /** Sector 2: collage de 4 fotos de modelos con los buzos. Dejá null donde todavía no hay foto. */
 export const MODEL_PHOTOS: Array<{ src: string | null; caption: string }> = [
-  { src: lb("dsc05787.jpg"), caption: "Rustic-Style T-Shirt" },
+  { src: lb("dsc05787.jpg"), caption: "Classic T-Shirt" },
   { src: lb("dsc05674.jpg"), caption: "Classic Hoodie" },
   { src: lb("dsc05538.jpg"), caption: "remeras MLM" },
   { src: lb("dsc05933.jpg"), caption: "Classic Hoodie" },

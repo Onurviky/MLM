@@ -6,19 +6,28 @@ import { GARMENTS, RACK_ORDER, garmentHref, type Garment } from "./data";
 
 const RACK = RACK_ORDER.map((id) => GARMENTS.find((g) => g.id === id)!).filter(Boolean);
 
-/** Posición horizontal (centro, en %) de cada prenda colgada. */
-const SLOTS = [22, 50, 78];
+/** Centro y ancho (en % del perchero) de cada prenda colgada. El buzo es más ancho por las mangas. */
+const SLOTS = [
+  { center: 22.5, width: 31 },
+  { center: 52, width: 25.5 },
+  { center: 79.5, width: 25.5 },
+];
 /** Grosor de la prenda en px: capas apiladas entre el frente y la espalda. */
-const THICKNESS = 14;
-const SLICES = 7;
+const THICKNESS = 18;
+const SLICES = 8;
 
-function Hanger() {
+/** Percha. En los buzos la capucha tapa los hombros, así que solo se ve el gancho. */
+function Hanger({ hookOnly }: { hookOnly: boolean }) {
   return (
-    <svg viewBox="0 0 120 50" className="absolute left-1/2 top-0 h-[9%] -translate-x-1/2 overflow-visible" aria-hidden="true">
+    <svg viewBox="0 -3 120 53" className="absolute left-1/2 top-0 h-[16%] -translate-x-1/2 overflow-visible" aria-hidden="true">
       {/* gancho */}
       <path d="M60 22 V14 a7 7 0 1 0 -7 -7" fill="none" stroke="#1a1a1a" strokeWidth="3" strokeLinecap="round" />
       {/* hombros */}
-      <path d="M60 22 L10 46 Q6 48 10 49 H110 Q114 48 110 46 Z" fill="#141414" />
+      {hookOnly ? (
+        <path d="M60 20 V48" stroke="#1a1a1a" strokeWidth="3" />
+      ) : (
+        <path d="M60 24 L16 46 Q12 49 17 49 H103 Q108 49 104 46 Z" fill="none" stroke="#141414" strokeWidth="6" strokeLinejoin="round" />
+      )}
     </svg>
   );
 }
@@ -30,19 +39,23 @@ function Garment3D({ garment }: { garment: Garment }) {
   const face = "absolute inset-0 h-full w-full object-contain object-top";
 
   return (
-    <div className="absolute inset-x-0 bottom-0 top-[7%] [transform-style:preserve-3d]">
+    <div className="absolute inset-x-0 bottom-0 top-[11%] [transform-style:preserve-3d]">
       {Array.from({ length: SLICES }, (_, i) => {
         const z = -THICKNESS / 2 + ((i + 1) * THICKNESS) / (SLICES + 1);
-        // Todas las capas usan la silueta del frente: si la foto de la espalda es más larga, no asoma por abajo.
+        // Cada mitad usa la silueta de la cara que tiene más cerca, así ninguna asoma por detrás de la otra.
+        const nearFront = z > 0;
         return (
           <img
             key={i}
-            src={front}
+            src={nearFront ? front : back}
             alt=""
             aria-hidden="true"
             draggable={false}
             className={face}
-            style={{ transform: `translateZ(${z}px)`, filter: "brightness(0.25)" }}
+            style={{
+              transform: nearFront ? `translateZ(${z}px)` : `rotateY(180deg) translateZ(${-z}px)`,
+              filter: "brightness(0.45)",
+            }}
           />
         );
       })}
@@ -115,25 +128,23 @@ export function RackSelector({ onOpen }: { onOpen: (g: Garment) => void }) {
         }}
       >
         <div
-          className="relative aspect-[4/3] w-full transition-transform duration-500 ease-out [transform-style:preserve-3d]"
+          className="relative aspect-[3/2] w-full transition-transform duration-500 ease-out [transform-style:preserve-3d]"
           style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}
         >
-          {/* perchero */}
-          <div className="absolute left-[5%] right-[5%] top-[8%] h-[7px] rounded-full bg-[#151515]" />
-          <div className="absolute bottom-[6%] left-[5%] top-[8%] w-[7px] rounded-full bg-[#151515]" />
-          <div className="absolute bottom-[6%] right-[5%] top-[8%] w-[7px] rounded-full bg-[#151515]" />
-          <div className="absolute bottom-[6%] left-[1%] h-[7px] w-[9%] rounded-full bg-[#151515]" />
-          <div className="absolute bottom-[6%] right-[1%] h-[7px] w-[9%] rounded-full bg-[#151515]" />
           {/* sombra en el piso */}
-          <div className="absolute bottom-[3%] left-[8%] right-[8%] h-[5%] rounded-[50%] bg-black/10 blur-xl" />
+          <div className="absolute bottom-[1%] left-[8%] right-[8%] h-[6%] rounded-[50%] bg-black/10 blur-xl" />
+          {/* perchero: caño curvado en las esquinas y patas */}
+          <div className="absolute bottom-[4%] left-[4%] right-[4%] top-[8%] rounded-t-[26px] border-x-[7px] border-t-[7px] border-[#151515]" />
+          <div className="absolute bottom-[4%] left-[0.5%] h-[7px] w-[8%] rounded-full bg-[#151515]" />
+          <div className="absolute bottom-[4%] right-[0.5%] h-[7px] w-[8%] rounded-full bg-[#151515]" />
 
           {RACK.map((g, i) => {
             const isActive = active === i;
             const dimmed = active !== null && !isActive;
             const wrapper: CSSProperties = {
-              left: `${SLOTS[i] - 14}%`,
-              width: "28%",
-              top: "4%",
+              left: `${SLOTS[i].center - SLOTS[i].width / 2}%`,
+              width: `${SLOTS[i].width}%`,
+              top: "6.5%",
               height: "80%",
               transformStyle: "preserve-3d",
               zIndex: isActive ? 3 : 1,
@@ -166,7 +177,7 @@ export function RackSelector({ onOpen }: { onOpen: (g: Garment) => void }) {
                     }`}
                     style={{ animationDelay: isActive ? "0s" : `${-i * 2.1}s` }}
                   >
-                    <Hanger />
+                    <Hanger hookOnly={g.category === "hoodies"} />
                     <div
                       className="absolute inset-0 [transform-style:preserve-3d]"
                       style={{ transform: g.hero === "back" ? "rotateY(180deg)" : undefined }}
