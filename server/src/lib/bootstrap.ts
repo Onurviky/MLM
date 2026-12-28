@@ -14,7 +14,7 @@ const INITIAL_PRODUCTS = [
     category: "remeras",
     sku: "RST",
     description: "Remera oversize negra estilo rústico.",
-    images: ["/lookbook/p-tee-front.webp"],
+    images: ["/lookbook/p-rustic-front.webp"],
   },
   {
     name: "Classic T-Shirt",
