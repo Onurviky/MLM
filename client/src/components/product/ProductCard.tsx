@@ -2,16 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { useAuth } from "@/context/AuthContext";
-import { useToast } from "@/context/ToastContext";
 import { useCartFeedback } from "@/context/CartFeedbackContext";
 import { useAddToCart } from "@/hooks/useCart";
 import { formatPrice, classNames } from "@/lib/utils";
 import type { Product } from "@/types";
 
 export function ProductCard({ product }: { product: Product }) {
-  const { user } = useAuth();
-  const { push } = useToast();
   const { notifyAdded } = useCartFeedback();
   const addToCart = useAddToCart();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -24,10 +20,6 @@ export function ProductCard({ product }: { product: Product }) {
   const availableVariants = product.variants.filter((v) => v.stock > 0);
 
   function addVariant(variantId: string) {
-    if (!user) {
-      push("Iniciá sesión para agregar al carrito", "error");
-      return;
-    }
     addToCart.mutate(
       { variantId, quantity: 1 },
       {

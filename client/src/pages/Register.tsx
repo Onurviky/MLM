@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { registerSchema } from "@shared/schemas";
 import { useAuth } from "@/context/AuthContext";
 import { ApiClientError } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 
 export function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -31,7 +34,7 @@ export function Register() {
     setLoading(true);
     try {
       await register(name, email, password);
-      navigate("/", { replace: true });
+      navigate(from, { replace: true });
     } catch (error) {
       setFormError(error instanceof ApiClientError ? error.message : "No se pudo crear la cuenta");
     } finally {
@@ -60,9 +63,11 @@ export function Register() {
         </Button>
       </form>
 
+      <GoogleButton text="signup_with" onSuccess={() => navigate(from, { replace: true })} />
+
       <p className="mt-8 text-sm text-ink-muted">
         Ya tenes cuenta?{" "}
-        <Link to="/login" className="text-ink underline">
+        <Link to="/login" state={{ from }} className="text-ink underline">
           Iniciar sesion
         </Link>
       </p>

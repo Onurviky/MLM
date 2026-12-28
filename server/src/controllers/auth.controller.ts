@@ -84,6 +84,60 @@ export async function login(req: Request, res: Response) {
   res.json({ user: toPublicUser(user) });
 }
 
+/** Datos publicos para mostrar el boton "Continuar con Google". Sin GOOGLE_CLIENT_ID el boton no aparece. */
+export async function googleConfig(_req: Request, res: Response) {
+  res.json({ clientId: process.env.GOOGLE_CLIENT_ID?.trim() || null });
+}
+
+type GoogleTokenInfo = {
+  aud?: string;
+  iss?: string;
+  email?: string;
+  email_verified?: string | boolean;
+  name?: string;
+  exp?: string;
+};
+
+/** Ingreso o registro con Google: verifica con Google el token que devolvio el boton y abre la sesion. */
+export async function googleLogin(req: Request, res: Response) {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  if (!clientId) throw new ApiError(400, "El ingreso con Google no esta configurado");
+
+  const credential = typeof req.body?.credential === "string" ? req.body.credential : "";
+  if (!credential) throw new ApiError(400, "Falta el token de Google");
+
+  const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+  if (!response.ok) throw new ApiError(401, "No se pudo validar la cuenta de Google");
+  const info = (await response.json()) as GoogleTokenInfo;
+
+  const validIssuer = info.iss === "accounts.google.com" || info.iss === "https://accounts.google.com";
+  const verified = info.email_verified === true || info.email_verified === "true";
+  const notExpired = Number(info.exp ?? 0) * 1000 > Date.now();
+  if (info.aud !== clientId || !validIssuer || !verified || !notExpired || !info.email) {
+    throw new ApiError(401, "No se pudo validar la cuenta de Google");
+  }
+
+  const email = info.email.trim().toLowerCase();
+  let user = await prisma.user.findUnique({
+    where: { email },
+    include: { addresses: { orderBy: { createdAt: "desc" }, take: 1 } },
+  });
+  let created = false;
+  if (!user) {
+    // Cuenta nueva: la contrasena es aleatoria; si algun dia quiere una, usa "Olvide mi contrasena".
+    const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+    const name = info.name?.trim() || email.split("@")[0];
+    user = await prisma.user.create({
+      data: { email, name, passwordHash, role: "CUSTOMER" },
+      include: { addresses: { orderBy: { createdAt: "desc" }, take: 1 } },
+    });
+    created = true;
+  }
+
+  setAuthCookie(res, signToken({ userId: user.id, role: user.role }));
+  res.status(created ? 201 : 200).json({ user: toPublicUser(user) });
+}
+
 export async function logout(_req: Request, res: Response) {
   res.clearCookie(COOKIE_NAME, { path: "/" });
   res.status(204).send();

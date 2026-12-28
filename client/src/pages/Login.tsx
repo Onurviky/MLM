@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { ApiClientError } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 
 export function Login() {
   const { login } = useAuth();
@@ -44,6 +45,11 @@ export function Login() {
     <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-6 py-16">
       <p className="font-display text-4xl text-ink">MLM</p>
       <h1 className="mt-6 font-heading text-3xl tracking-wide text-ink">Iniciar sesion</h1>
+      {from === "/checkout" && (
+        <p className="mt-3 text-sm text-ink-muted">
+          Para terminar la compra, entrá o creá tu cuenta. Lo que tenés en el carrito se guarda.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
@@ -65,13 +71,11 @@ export function Login() {
         </Button>
       </form>
 
-      <p className="mt-6 text-xs text-ink-dim">
-        Demo: cliente@mlm.com / cliente1234 &middot; admin@mlm.com / admin1234
-      </p>
+      <GoogleButton onSuccess={() => navigate(from, { replace: true })} />
 
       <p className="mt-8 text-sm text-ink-muted">
         No tenes cuenta?{" "}
-        <Link to="/register" className="text-ink underline">
+        <Link to="/register" state={{ from }} className="text-ink underline">
           Registrate
         </Link>
       </p>

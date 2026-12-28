@@ -7,6 +7,8 @@ export const authRouter = Router();
 
 authRouter.post("/register", asyncHandler(authController.register));
 authRouter.post("/login", asyncHandler(authController.login));
+authRouter.get("/google/config", asyncHandler(authController.googleConfig));
+authRouter.post("/google", asyncHandler(authController.googleLogin));
 authRouter.post("/logout", asyncHandler(authController.logout));
 authRouter.get("/me", requireAuth, asyncHandler(authController.me));
 authRouter.patch("/me", requireAuth, asyncHandler(authController.updateProfile));

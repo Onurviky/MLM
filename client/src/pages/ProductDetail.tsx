@@ -45,10 +45,6 @@ export function ProductDetail() {
   const installmentAmount = maxInstallments > 1 ? Math.round(product.priceCents / maxInstallments) : 0;
 
   function handleAddToCart() {
-    if (!user) {
-      push("Iniciar sesion para agregar al carrito", "error");
-      return;
-    }
     if (!selectedVariant) {
       push("Elegi un talle primero", "error");
       return;
@@ -131,10 +127,7 @@ export function ProductDetail() {
 
           {!user && (
             <p className="mt-4 text-xs text-ink-dim">
-              <Link to="/login" className="underline hover:text-ink">
-                Inicia sesion
-              </Link>{" "}
-              para comprar
+              Podés agregar al carrito sin cuenta. Te pedimos registrarte recién al pagar.
             </p>
           )}
         </div>
